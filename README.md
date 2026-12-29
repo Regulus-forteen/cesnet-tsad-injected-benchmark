@@ -3,12 +3,12 @@
 Code, configs and protocol for an injection-based morphological anomaly benchmark built on
 CESNET-TimeSeries24. **The data itself is not hosted here** — it lives on:
 
-- HuggingFace: https://huggingface.co/datasets/Regulus-fortheen/cesnet-tsad-injected-benchmark
+- HuggingFace: https://huggingface.co/datasets/Regulus-forteen/cesnet-tsad-injected-benchmark
 - ModelScope: https://modelscope.cn/datasets/Regulus14/cesnet-tsad-injected-benchmark
 - DOI: https://doi.org/10.5281/zenodo.25763146
 CESNET-TimeSeries24. **The data itself is not hosted here** — it lives on:
 
-- HuggingFace: https://huggingface.co/datasets/Regulus-fortheen/cesnet-tsad-injected-benchmark
+- HuggingFace: https://huggingface.co/datasets/Regulus-forteen/cesnet-tsad-injected-benchmark
 - ModelScope: https://modelscope.cn/datasets/Regulus14/cesnet-tsad-injected-benchmark
 
 ## What this is
