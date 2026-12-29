@@ -1,0 +1,35 @@
+Derived dataset license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+本仓库中的衍生数据（注入后序列、注入掩码、标签、元数据）与脚本均在 CC BY 4.0 条款下发布。
+The derived data (injected time series, injection masks, labels, metadata) and scripts in
+this repository are released under the Creative Commons Attribution 4.0 International license.
+
+=====================================================================
+REQUIRED ATTRIBUTION / 必须保留的署名与引用
+=====================================================================
+
+This derived dataset is built on CESNET-TimeSeries24:
+
+  Koumar, J., Hynek, K., Čejka, T., Šiška, P.
+  "CESNET-TimeSeries24: Time series dataset for network traffic anomaly
+   detection and forecasting."
+  Scientific Data 12, 338 (2025).
+  https://doi.org/10.1038/s41597-025-04603-x
+
+  Dataset DOI: https://doi.org/10.5281/zenodo.13382427
+
+Original data license: CC BY 4.0.
+The original data itself is NOT redistributed here; only derived data.
+
+Label read/write toolchain:
+  cesnet-tszoo (CESNET TS-Zoo), CNSM 2025 — see its official repository for
+  the exact citation text.
+
+=====================================================================
+NO ADDITIONAL RESTRICTIONS
+=====================================================================
+
+You are free to share and adapt the material for any purpose, including
+commercially, provided you give appropriate credit, link to the license,
+and indicate if changes were made.

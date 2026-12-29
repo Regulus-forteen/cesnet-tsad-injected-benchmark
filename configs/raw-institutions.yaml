@@ -1,0 +1,130 @@
+version: 1
+mode: raw
+shard_tag: inst10m_raw
+source:
+  dataset: CESNET-TimeSeries24
+  distribution: hdf5-tszoo
+  zenodo_record_original: 13382427
+  aggregation: 10_minutes
+  source_type: institutions
+  h5_path: tszoo_root/tszoo/databases/CESNET-TimeSeries24/CESNET-TimeSeries24-institutions-minutes.h5
+  expected_sha256: a080f559103c52b9f23551fdaf1c739b033d4e0dc9b8a4bafadb05b129f85955
+  expected_size_bytes: 850450953
+  verify_sha256: true
+  time_axis: auto
+injectable_columns:
+- n_flows
+- n_packets
+- n_bytes
+- avg_n_dest_ip
+- avg_n_dest_ports
+- tcp_udp_ratio_packets
+column_kind:
+  count:
+  - n_flows
+  - n_packets
+  - n_bytes
+  - n_dest_ip
+  - n_dest_ports
+  - n_dest_asn
+  ratio:
+  - tcp_udp_ratio_packets
+  - tcp_udp_ratio_bytes
+  - dir_ratio_packets
+  - dir_ratio_bytes
+  avg:
+  - avg_duration
+  - avg_ttl
+continuity:
+  window_len_steps: 30
+  min_run_steps: 30
+  guard_steps: 1
+  trend_window_check: 5
+filter:
+  enabled: false
+  global_z_threshold: 5
+  local_window_steps: 30
+  local_z_threshold: 4
+  stability_check: true
+  stability:
+    mode: percentile
+    percentile_low: 1
+    percentile_high: 99
+    metrics:
+    - cv
+    - diff_ratio
+    - autocorr1
+    pilot_windows: 20000
+    fixed:
+      cv:
+      - null
+      - null
+      diff_ratio:
+      - null
+      - null
+      autocorr1:
+      - null
+      - null
+  skip_gap: true
+injection:
+  events_per_entity:
+  - 1
+  - 3
+  event_cap: auto
+  point_global_sigma:
+  - 3
+  - 8
+  point_contextual_sigma:
+  - 2
+  - 5
+  collective_duration_steps:
+  - 3
+  - 12
+  collective_sigma:
+  - 2
+  - 5
+  collective_variance_factor:
+  - 2
+  - 4
+  trend_duration_steps:
+  - 50
+  - 200
+  trend_sigma:
+  - 3
+  - 6
+  perturbed_dimensions:
+  - 1
+  - 3
+  collective_min_dimensions: 2
+  min_gap_steps: 50
+  cooldown_steps: min(60, max(10, 2 * duration_steps))
+  subtype_min_ratio: 0.15
+  max_seed_retry: 20
+  clamp_injected_only: true
+split:
+  by:
+  - id_institution
+  - event_id
+  ratios:
+    train: 0.7
+    val: 0.15
+    test: 0.15
+  min_events_per_split: 100
+  exclude_cooldown_from_eval: true
+  exclude_gap_from_eval: true
+  normal_points_follow_entity: true
+output:
+  root: work/out/institutions-raw
+  numeric_dtype: float32
+  keep_raw_columns: true
+  sparse_rows_only: true
+  emit_gaps_csv: true
+  emit_annotations_csv: true
+  emit_meta_json: true
+  shard_id: auto
+upload:
+  huggingface_repo: cesnet-tsad-injected-benchmark
+  modelscope_repo: cesnet-tsad-injected-benchmark
+  append_only: true
+  unique_filename: '{shard_id}-{uuid}.parquet'
+  max_file_gb: 5

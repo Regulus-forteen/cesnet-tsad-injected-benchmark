@@ -1,0 +1,102 @@
+# configs/filtered.yaml
+# 主基准版本：先做底噪筛选，再在通过筛选且连续观测的窗口上注入异常。
+# 所有阈值均可复现，改动必须同步 docs/protocol.md 与 README。
+
+version: 1
+mode: filtered
+shard_tag: sample10m            # 用于 event_id / 文件名前缀
+
+source:
+  dataset: CESNET-TimeSeries24
+  distribution: hdf5-tszoo       # 数据本体来源（DataZoo bucket，Zenodo 23296228/23296251/23296272 为镜像）
+  zenodo_record_original: 13382427
+  aggregation: 10_minutes
+  source_type: ip_addresses_sample
+  h5_path: tszoo_root/tszoo/databases/CESNET-TimeSeries24/CESNET-TimeSeries24-ip_addresses_sample-minutes.h5
+  expected_sha256: 876d38d3287cb0e04995f637d2e20086c15a1018e377d27f58ea8432fccfa47d
+  expected_size_bytes: 395465320
+  verify_sha256: true
+  time_axis: auto                # 实测 40298 步（40 周 × 6 × 24 × 7 = 40320，实际缺 22 步），从 times/times_10_minutes 读取
+
+injectable_columns:              # 白名单，智能体不得自行扩展
+  - n_flows
+  - n_packets
+  - n_bytes
+  - n_dest_ip
+  - n_dest_ports
+  - tcp_udp_ratio_packets
+
+column_kind:
+  count: [n_flows, n_packets, n_bytes, n_dest_ip, n_dest_ports, n_dest_asn]
+  ratio: [tcp_udp_ratio_packets, tcp_udp_ratio_bytes, dir_ratio_packets, dir_ratio_bytes]
+  avg:   [avg_duration, avg_ttl]
+
+continuity:                      # 连续性筛选：能不能注入的前提，raw 版也必须做
+  window_len_steps: 30           # W = 30 步 = 5 小时
+  min_run_steps: 30              # 连续观测段至少 30 步才产生候选窗口
+  guard_steps: 1                 # 注入区间与窗口边界至少留 1 步
+  trend_window_check: 5          # Trend_Drift 跨度内抽查的 30 步子窗口数
+
+filter:                          # 底噪筛选：底噪干不干净，仅 filtered 版执行
+  enabled: true
+  global_z_threshold: 5          # 实体级 z > 5 视为疑似残留异常，窗口剔除
+  local_window_steps: 30
+  local_z_threshold: 4
+  stability_check: true
+  stability:
+    mode: percentile             # percentile | fixed
+    percentile_low: 1
+    percentile_high: 99
+    metrics: [cv, diff_ratio, autocorr1]
+    pilot_windows: 20000
+    fixed:                       # 由 pipeline 首次运行（sample 分片 pilot 分位 p1/p99）回填，保证可复现
+      cv: [0.1149073310135197, 1.3080737870457706]
+      diff_ratio: [0.09831120882033745, 0.8676929548450673]
+      autocorr1: [-0.31297866328129553, 0.8288475440897388]
+      cv: [null, null]
+      diff_ratio: [null, null]
+      autocorr1: [null, null]
+  skip_gap: true
+
+injection:
+  events_per_entity: [1, 3]
+  event_cap: auto                # auto = 可用实体数 × 3
+  point_global_sigma: [3, 8]
+  point_contextual_sigma: [2, 5]
+  collective_duration_steps: [3, 12]
+  collective_sigma: [2, 5]
+  collective_variance_factor: [2, 4]
+  trend_duration_steps: [50, 200]
+  trend_sigma: [3, 6]
+  perturbed_dimensions: [1, 3]
+  collective_min_dimensions: 2   # 文档禁止单变量突刺，集体/趋势类至少 2 维
+  min_gap_steps: 50
+  cooldown_steps: "min(60, max(10, 2 * duration_steps))"
+  subtype_min_ratio: 0.15
+  max_seed_retry: 20
+  clamp_injected_only: true      # 只 clamp 注入产生的越界，不修正原数据
+
+split:
+  by: [id_institution, event_id]
+  ratios: {train: 0.7, val: 0.15, test: 0.15}
+  min_events_per_split: 100
+  exclude_cooldown_from_eval: true
+  exclude_gap_from_eval: true
+  normal_points_follow_entity: true
+
+output:
+  root: work/out/filtered
+  numeric_dtype: float32
+  keep_raw_columns: true         # 原 int/float16 列另存 <col>_raw
+  sparse_rows_only: true         # 源数据是稀疏表，只输出有观测的行
+  emit_gaps_csv: true            # gap_mask 的等价表达（区间表）
+  emit_annotations_csv: true
+  emit_meta_json: true
+  shard_id: auto
+
+upload:
+  huggingface_repo: cesnet-tsad-injected-benchmark
+  modelscope_repo: cesnet-tsad-injected-benchmark
+  append_only: true
+  unique_filename: "{shard_id}-{uuid}.parquet"
+  max_file_gb: 5
