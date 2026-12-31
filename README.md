@@ -47,7 +47,7 @@ files, sizes and SHA-256).
 This benchmark (v1.0.1):
 
 ```
-Regulus-十四. CESNET-TimeSeries24 Injected Morphological Anomaly Benchmark.
+Regulus Zeng. CESNET-TimeSeries24 Injected Morphological Anomaly Benchmark.
 Zenodo (2026). https://doi.org/10.5281/zenodo.25819690
 ```
 
