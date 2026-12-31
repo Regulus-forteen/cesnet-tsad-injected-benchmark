@@ -5,7 +5,7 @@ CESNET-TimeSeries24. **The data itself is not hosted here** — it lives on:
 
 - HuggingFace: https://huggingface.co/datasets/Regulus-forteen/cesnet-tsad-injected-benchmark
 - ModelScope: https://modelscope.cn/datasets/Regulus14/cesnet-tsad-injected-benchmark
-- DOI: https://doi.org/10.5281/zenodo.25763146
+- DOI: https://doi.org/10.5281/zenodo.25819690
 CESNET-TimeSeries24. **The data itself is not hosted here** — it lives on:
 
 - HuggingFace: https://huggingface.co/datasets/Regulus-forteen/cesnet-tsad-injected-benchmark
@@ -44,24 +44,16 @@ files, sizes and SHA-256).
 
 ## Citation
 
-This benchmark (v1.0.0):
+This benchmark (v1.0.1):
 
 ```
 Regulus-十四. CESNET-TimeSeries24 Injected Morphological Anomaly Benchmark.
-Zenodo (2026). https://doi.org/10.5281/zenodo.25763146
+Zenodo (2026). https://doi.org/10.5281/zenodo.25819690
 ```
 
 Concept DOI (all versions): https://doi.org/10.5281/zenodo.25763145
 
 Derived from CESNET-TimeSeries24 (CC BY 4.0), which must be cited as well:
-
-> Koumar, J., Hynek, K., Čejka, T., Šiška, P. *CESNET-TimeSeries24: Time series dataset for
-> network traffic anomaly detection and forecasting.* Scientific Data 12, 338 (2025).
-> https://doi.org/10.1038/s41597-025-04603-x
-
-Dataset DOI: https://doi.org/10.5281/zenodo.13382427
-
-Derived from CESNET-TimeSeries24 (CC BY 4.0):
 
 > Koumar, J., Hynek, K., Čejka, T., Šiška, P. *CESNET-TimeSeries24: Time series dataset for
 > network traffic anomaly detection and forecasting.* Scientific Data 12, 338 (2025).
